@@ -1,0 +1,5 @@
+{
+  "extends": "bsconfig.json",
+  "plugins": ["@rokucommunity/bslint"],
+  "rules": { "unused-variable": "warn", "no-assocarray-component-field-type": "off" }
+}

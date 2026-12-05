@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="SettingsScreen" extends="Group">
+    <interface>
+        <field id="args" type="assocarray" />
+        <field id="request" type="assocarray" alwaysNotify="true" />
+        <function name="activate" />
+        <function name="deactivate" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/components/SettingsScreen.brs" />
+    <script type="text/brightscript" uri="pkg:/source/Util.brs" />
+    <children>
+        <Rectangle width="1280" height="720" color="0x0B1020FF" />
+        <Label id="title" text="Book Orbit - connection" translation="[60,36]" width="1160" height="50" color="0xFFFFFFFF" font="font:LargeBoldSystemFont" />
+        <Label id="hint" translation="[60,92]" width="1160" height="60" wrap="true" color="0x9FB0D0FF" text="Use your Book Orbit address and either your username and password, or an API key (Settings > You > API keys in Book Orbit). Passwords are never saved on the Roku." />
+        <LabelList id="list" translation="[60,170]" itemSize="[1160,50]" numRows="8" vertFocusAnimationStyle="floatingFocus" />
+        <Label id="status" translation="[60,610]" width="1160" height="90" wrap="true" color="0xFFD479FF" text="" />
+    </children>
+</component>

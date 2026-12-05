@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="BookScreen" extends="Group">
+    <interface>
+        <field id="args" type="assocarray" />
+        <field id="request" type="assocarray" alwaysNotify="true" />
+        <function name="activate" />
+        <function name="deactivate" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/components/BookScreen.brs" />
+    <script type="text/brightscript" uri="pkg:/source/Util.brs" />
+    <children>
+        <Rectangle width="1280" height="720" color="0x0B1020FF" />
+        <Poster id="cover" translation="[60,60]" width="330" height="330" loadDisplayMode="scaleToFit" />
+        <Label id="title" translation="[430,50]" width="790" height="100" wrap="true" lineSpacing="0" color="0xFFFFFFFF" font="font:LargeBoldSystemFont" />
+        <Label id="authors" translation="[430,156]" width="790" height="34" color="0xBFD0F0FF" />
+        <Label id="meta" translation="[430,192]" width="790" height="60" wrap="true" color="0x9FB0D0FF" />
+        <Label id="description" translation="[430,256]" width="790" height="200" wrap="true" ellipsizeOnBoundary="true" color="0xDDE6F7FF" font="font:SmallSystemFont" />
+        <ButtonGroup id="buttons" translation="[60,420]" layoutDirection="vert" itemSpacings="[10]" />
+        <Label id="status" translation="[430,470]" width="790" height="60" wrap="true" color="0xFFD479FF" />
+    </children>
+</component>

@@ -1,0 +1,7 @@
+{
+  "rootDir": ".",
+  "files": ["manifest", "source/**/*", "components/**/*", "images/**/*"],
+  "stagingDir": ".build-staging",
+  "createPackage": false,
+  "sourceMap": false
+}

@@ -1,0 +1,17 @@
+{
+  "name": "roku-bookorbit",
+  "version": "1.0.0",
+  "description": "Sideloadable Roku channel for a self-hosted Book Orbit server",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "Unlicense",
+  "type": "commonjs",
+  "devDependencies": {
+    "@rokucommunity/bslint": "^0.8.47",
+    "brighterscript": "^0.73.8"
+  }
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="LibraryScreen" extends="Group">
+    <interface>
+        <field id="args" type="assocarray" />
+        <field id="request" type="assocarray" alwaysNotify="true" />
+        <function name="activate" />
+        <function name="deactivate" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/components/LibraryScreen.brs" />
+    <script type="text/brightscript" uri="pkg:/source/Util.brs" />
+    <children>
+        <Rectangle width="1280" height="720" color="0x0B1020FF" />
+        <Label id="title" text="Book Orbit" translation="[40,24]" width="500" height="50" color="0xFFFFFFFF" font="font:LargeBoldSystemFont" />
+        <Label id="status" translation="[560,34]" width="680" height="30" horizAlign="right" color="0x9FB0D0FF" text="" />
+        <LabelList id="menu" translation="[40,100]" itemSize="[250,48]" numRows="8" vertFocusAnimationStyle="floatingFocus" />
+        <PosterGrid id="grid" translation="[320,96]" basePosterSize="[170,170]" itemSpacing="[16,12]" numColumns="5" numRows="2" caption1NumLines="1" caption2NumLines="1" captionVerticalAlignment="top" posterDisplayMode="scaleToFit" />
+        <Label id="empty" translation="[320,260]" width="900" height="120" wrap="true" horizAlign="center" color="0xFFD479FF" text="" visible="false" />
+        <Rectangle translation="[0,640]" width="1280" height="80" color="0x141C34FF" />
+        <Label id="info" translation="[40,648]" width="1200" height="30" color="0xFFFFFFFF" text="" />
+        <Label id="hint" translation="[40,680]" width="1200" height="28" color="0x9FB0D0FF" text="OK open   -   * settings   -   Back exits" />
+    </children>
+</component>

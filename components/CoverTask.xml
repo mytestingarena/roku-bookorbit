@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="CoverTask" extends="Task">
+    <interface>
+        <field id="items" type="node" />
+        <field id="fromIndex" type="integer" value="0" />
+        <field id="toIndex" type="integer" value="0" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/components/CoverTask.brs" />
+    <script type="text/brightscript" uri="pkg:/source/Util.brs" />
+    <script type="text/brightscript" uri="pkg:/source/Http.brs" />
+</component>

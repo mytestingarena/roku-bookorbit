@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="MainScene" extends="Scene">
+    <interface>
+        <function name="queueRequest" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
+    <script type="text/brightscript" uri="pkg:/source/Util.brs" />
+    <children>
+        <Rectangle id="bg" width="1280" height="720" color="0x0B1020FF" />
+        <Group id="screens" />
+    </children>
+</component>

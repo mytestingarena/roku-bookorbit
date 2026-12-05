@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="PlayerScreen" extends="Group">
+    <interface>
+        <field id="args" type="assocarray" />
+        <field id="request" type="assocarray" alwaysNotify="true" />
+        <function name="activate" />
+        <function name="deactivate" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/components/PlayerScreen.brs" />
+    <script type="text/brightscript" uri="pkg:/source/Util.brs" />
+    <script type="text/brightscript" uri="pkg:/source/Http.brs" />
+    <children>
+        <Rectangle width="1280" height="720" color="0x0B1020FF" />
+        <Poster id="cover" translation="[60,70]" width="400" height="400" loadDisplayMode="scaleToFit" />
+        <Label id="title" translation="[500,60]" width="740" height="100" wrap="true" color="0xFFFFFFFF" font="font:LargeBoldSystemFont" />
+        <Label id="authors" translation="[500,166]" width="740" height="34" color="0xBFD0F0FF" />
+        <Label id="chapter" translation="[500,230]" width="740" height="70" wrap="true" color="0xFFD479FF" font="font:MediumSystemFont" />
+        <Label id="state" translation="[500,320]" width="740" height="34" color="0x9FB0D0FF" />
+        <Rectangle id="trackBg" translation="[500,380]" width="740" height="12" color="0x26314FFF" />
+        <Rectangle id="trackFill" translation="[500,380]" width="0" height="12" color="0x5BA3FFFF" />
+        <Label id="elapsed" translation="[500,400]" width="740" height="34" color="0xFFFFFFFF" />
+        <Label id="sleepInfo" translation="[500,436]" width="740" height="30" color="0x9FB0D0FF" text="" />
+        <Rectangle translation="[0,620]" width="1280" height="100" color="0x141C34FF" />
+        <Label id="hint" translation="[40,634]" width="1200" height="70" wrap="true" color="0x9FB0D0FF" text="OK / Play: pause   Left / Right: back 15s, forward 30s   Up / Down: next / previous chapter   * Options: chapters and sleep timer   Back: stop and save" />
+
+        <Group id="panel" visible="false">
+            <Rectangle translation="[300,80]" width="680" height="520" color="0x141C34FF" />
+            <Label id="panelTitle" translation="[330,96]" width="620" height="40" color="0xFFFFFFFF" font="font:MediumBoldSystemFont" />
+            <LabelList id="panelList" translation="[330,150]" itemSize="[620,44]" numRows="9" vertFocusAnimationStyle="floatingFocus" />
+        </Group>
+
+        <Audio id="audio" />
+        <Timer id="tick" duration="1" repeat="true" />
+        <Timer id="saveTimer" duration="15" repeat="true" />
+    </children>
+</component>
