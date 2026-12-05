@@ -46,7 +46,10 @@ function doLogin(req as object) as object
         res.error = "The server answered, but not like a Book Orbit server"
         return res
     end if
-    if r.status = 401 then
+    serverMsg = serverErrorText(r.body)
+    if serverMsg <> "" then
+        res.error = serverMsg + " (HTTP " + r.status.ToStr() + ")"
+    else if r.status = 401 then
         res.error = "Wrong username or password (or the account is locked for a few minutes)"
     else if r.status = 429 then
         res.error = "Too many sign-in attempts. Wait a minute and try again"
@@ -56,6 +59,19 @@ function doLogin(req as object) as object
         res.error = "Sign-in failed (HTTP " + r.status.ToStr() + ")"
     end if
     return res
+end function
+
+' Pulls a human message out of a JSON error body, or "" when there is none.
+function serverErrorText(body as dynamic) as string
+    if not isStr(body) or Len(body) = 0 then return ""
+    j = ParseJson(body)
+    if j = invalid or GetInterface(j, "ifAssociativeArray") = invalid then return ""
+    if isStr(j.message) and j.message <> "" then return j.message
+    if isStr(j.error) and j.error <> "" then return j.error
+    if j.error <> invalid and GetInterface(j.error, "ifAssociativeArray") <> invalid then
+        if isStr(j.error.message) then return j.error.message
+    end if
+    return ""
 end function
 
 function doCall(req as object) as object

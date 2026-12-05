@@ -16,7 +16,12 @@ sub init()
         username: ""
     })
     loadSettings()
-    cleanCoverCache()
+    ' One-time sign-out (Dec 2026) so the new single sign-in screen shows once.
+    ' Runs a single time per Roku; afterwards a saved session opens the library.
+    if regGet("signinScreenReset1", "") = "" then
+        clearSession()
+        regSet("signinScreenReset1", "done")
+    end if
 
     if isConfigured() then
         showScreen("LibraryScreen", {})
@@ -27,7 +32,7 @@ end sub
 
 sub loadSettings()
     g = m.global
-    g.serverUrl = regGet("serverUrl", "")
+    g.serverUrl = regGet("serverUrl", defaultServerUrl())
     g.authMode = regGet("authMode", "password")
     g.apiKey = regGet("apiKey", "")
     g.refreshToken = regGet("refreshToken", "")
@@ -42,17 +47,6 @@ function isConfigured() as boolean
     if g.authMode = "apikey" then return g.apiKey <> ""
     return g.refreshToken <> ""
 end function
-
-' Old cover files from a previous run are not needed any more.
-sub cleanCoverCache()
-    fs = CreateObject("roFileSystem")
-    if fs = invalid then return
-    files = fs.GetDirectoryListing("tmp:/")
-    if files = invalid then return
-    for each f in files
-        if Left(f, 8) = "bocover_" then fs.Delete("tmp:/" + f)
-    end for
-end sub
 
 sub showScreen(name as string, args as object)
     if m.stack.Count() > 0 then
@@ -85,6 +79,11 @@ sub onScreenRequest(event as object)
 
     if action = "back" then
         if m.stack.Count() > 1 then popScreen()
+    else if action = "signedOut" then
+        while m.stack.Count() > 0
+            popScreen()
+        end while
+        showScreen("SettingsScreen", { firstRun: true })
     else if action = "settings" then
         showScreen("SettingsScreen", { firstRun: false })
     else if action = "connected" then

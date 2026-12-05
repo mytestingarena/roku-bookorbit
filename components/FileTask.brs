@@ -14,6 +14,17 @@ sub execute()
         return
     end if
     fs = CreateObject("roFileSystem")
+    if isStr(req.clearPrefix) and req.clearPrefix <> "" then
+        files = fs.GetDirectoryListing("tmp:/")
+        if files <> invalid then
+            for each f in files
+                if Left(f, Len(req.clearPrefix)) = req.clearPrefix and "tmp:/" + f <> req.dest then fs.Delete("tmp:/" + f)
+            end for
+        end if
+    end if
+    if isStr(req.prune) and req.prune <> "" and req.prune <> req.dest then
+        if fs.Exists(req.prune) then fs.Delete(req.prune)
+    end if
     if fs.Exists(req.dest) then
         res.ok = true
         m.top.response = res

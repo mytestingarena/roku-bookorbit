@@ -157,7 +157,6 @@ sub loadView(reset as boolean)
     if reset then
         m.generation = m.generation + 1
         stopCoverTasks()
-        clearCoverFiles()
         m.items = CreateObject("roSGNode", "ContentNode")
         m.grid.content = invalid
         m.page = 0
@@ -176,15 +175,6 @@ sub loadView(reset as boolean)
     task.observeField("response", "onBooks")
     m.tasks.Push(task)
     task.control = "run"
-end sub
-
-sub clearCoverFiles()
-    fs = CreateObject("roFileSystem")
-    files = fs.GetDirectoryListing("tmp:/")
-    if files = invalid then return
-    for each f in files
-        if Left(f, 8) = "bocover_" then fs.Delete("tmp:/" + f)
-    end for
 end sub
 
 sub onBooks(event as object)

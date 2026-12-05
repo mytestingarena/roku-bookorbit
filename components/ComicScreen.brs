@@ -30,16 +30,6 @@ sub activate()
 end sub
 
 sub deactivate()
-    clearFiles()
-end sub
-
-sub clearFiles()
-    fs = CreateObject("roFileSystem")
-    files = fs.GetDirectoryListing("tmp:/")
-    if files = invalid then return
-    for each f in files
-        if Left(f, 7) = "bopage_" then fs.Delete("tmp:/" + f)
-    end for
 end sub
 
 sub onPages(event as object)
@@ -72,13 +62,19 @@ sub showPage(i as integer)
     regSet("cm_" + idStr(m.top.args.bookId), i.toStr())
 end sub
 
-sub fetch(i as integer)
+sub fetch(i as integer, prune = "" as string)
     if i < 0 or i >= m.count then return
     task = CreateObject("roSGNode", "FileTask")
+    ' File deletes happen on the task thread (roFileSystem is MAIN|TASK only).
+    clearPrefix = ""
+    if m.firstFetchDone <> true then clearPrefix = "bopage_"
+    m.firstFetchDone = true
     task.request = {
         tag: "page",
         path: "/api/v1/cbz/files/" + idStr(m.fileId) + "/pages/" + i.toStr(),
         dest: pagePath(i),
+        prune: prune,
+        clearPrefix: clearPrefix,
         context: { index: i }
     }
     task.observeField("response", "onPageFile")
@@ -94,9 +90,9 @@ sub onPageFile(event as object)
             m.page.uri = res.dest
             m.status.text = ""
             ' warm the next page and drop the one two behind us
-            fetch(i + 1)
-            fs = CreateObject("roFileSystem")
-            if i - 2 >= 0 and fs.Exists(pagePath(i - 2)) then fs.Delete(pagePath(i - 2))
+            prune = ""
+            if i - 2 >= 0 then prune = pagePath(i - 2)
+            fetch(i + 1, prune)
         else
             m.status.text = res.error
         end if

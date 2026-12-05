@@ -1,5 +1,6 @@
-' Server address + sign-in. The password is typed on demand and never stored;
-' after a password sign-in only the (revocable) refresh token is kept.
+' One-screen sign-in: Server address, Username, Password, Sign In.
+' The password is typed on demand, kept in memory only for retries, and never
+' stored; after a successful sign-in only the (revocable) tokens are kept.
 
 sub init()
     m.list = m.top.findNode("list")
@@ -8,12 +9,20 @@ sub init()
     m.rowKeys = []
     m.tasks = []
     m.busy = false
+    m.password = ""
+    m.dialog = invalid
     m.list.observeField("itemSelected", "onRowSelected")
 end sub
 
 sub activate()
+    g = m.global
+    if g.serverUrl = "" then g.serverUrl = defaultServerUrl()
+    m.serverText = g.serverUrl
+    m.userText = g.username
     if m.top.args <> invalid and m.top.args.firstRun = true then
-        m.title.text = "Welcome to Book Orbit - connect to your server"
+        m.title.text = "Welcome to Book Orbit - sign in"
+    else
+        m.title.text = "Book Orbit - sign in"
     end if
     buildRows()
     m.list.setFocus(true)
@@ -22,29 +31,21 @@ end sub
 sub deactivate()
 end sub
 
-function maskKey(k as string) as string
-    if k = "" then return "(not set)"
-    if Len(k) <= 8 then return "********"
-    return Left(k, 4) + "..." + Right(k, 4)
-end function
-
 sub buildRows()
-    g = m.global
     root = CreateObject("roSGNode", "ContentNode")
     m.rowKeys = []
-    addRow(root, "server", "Server address:  " + valueOr(g.serverUrl, "(not set, e.g. http://192.168.1.50:3000)"))
-    if g.authMode = "apikey" then
-        addRow(root, "mode", "Sign-in method:  API key")
-        addRow(root, "apikey", "API key:  " + maskKey(g.apiKey))
-    else
-        addRow(root, "mode", "Sign-in method:  Username and password")
-        addRow(root, "username", "Username:  " + valueOr(g.username, "(not set)"))
-        addRow(root, "password", "Sign in with password...")
+    addRow(root, "server", "Server address:  " + valueOr(m.serverText, "(not set, e.g. http://192.168.4.10:3000)"))
+    addRow(root, "username", "Username:  " + valueOr(m.userText, "(not set)"))
+    pw = "(not entered)"
+    if m.password <> "" then pw = String(Len(m.password), "*")
+    addRow(root, "password", "Password:  " + pw)
+    addRow(root, "signin", "Sign In")
+    if m.global.refreshToken <> "" or m.global.accessToken <> "" then
+        addRow(root, "signout", "Sign out (forget this Roku's saved sign-in)")
     end if
-    addRow(root, "test", "Test connection")
-    addRow(root, "signout", "Sign out and forget this Roku's sign-in")
-    addRow(root, "done", "Done")
+    focused = m.list.itemFocused
     m.list.content = root
+    if focused <> invalid and focused > 0 and focused < m.rowKeys.Count() then m.list.jumpToItem = focused
 end sub
 
 function valueOr(v as string, fallback as string) as string
@@ -65,34 +66,20 @@ end sub
 sub onRowSelected(event as object)
     idx = event.getData()
     if idx < 0 or idx >= m.rowKeys.Count() then return
-    key = m.rowKeys[idx]
-    g = m.global
     if m.busy then return
-
+    key = m.rowKeys[idx]
     if key = "server" then
-        askText("Server address", "Example: http://192.168.1.50:3000", g.serverUrl, false, "server")
-    else if key = "mode" then
-        if g.authMode = "apikey" then g.authMode = "password" else g.authMode = "apikey"
-        regSet("authMode", g.authMode)
-        buildRows()
+        askText("Server address", "Example: http://192.168.4.10:3000", m.serverText, false, "server")
     else if key = "username" then
-        askText("Username", "Your Book Orbit username", g.username, false, "username")
+        askText("Username", "Your Book Orbit username (capital letters matter)", m.userText, false, "username")
     else if key = "password" then
-        if g.username = "" then
-            setStatus("Enter your username first.")
-        else if g.serverUrl = "" then
-            setStatus("Enter the server address first.")
-        else
-            askText("Password", "Typed here, sent to your server, never saved", "", true, "password")
-        end if
-    else if key = "apikey" then
-        askText("API key", "Starts with bok_", g.apiKey, false, "apikey")
-    else if key = "test" then
-        testConnection()
+        askText("Password", "Sent to your server, never saved on the Roku", m.password, true, "password")
+    else if key = "signin" then
+        signIn()
     else if key = "signout" then
-        signOut()
-    else if key = "done" then
-        finish()
+        clearSession()
+        m.password = ""
+        m.top.request = { action: "signedOut" }
     end if
 end sub
 
@@ -102,8 +89,10 @@ sub askText(title as string, message as string, initial as string, secure as boo
     dlg.message = [message]
     dlg.text = initial
     dlg.buttons = ["OK", "Cancel"]
-    editBox = dlg.textEditBox
-    if editBox <> invalid and secure then editBox.secureMode = true
+    if secure then
+        ' KeyboardDialog keeps its TextEditBox inside the keyboard node.
+        if dlg.keyboard <> invalid and dlg.keyboard.textEditBox <> invalid then dlg.keyboard.textEditBox.secureMode = true
+    end if
     dlg.observeFieldScoped("buttonSelected", "onDialogButton")
     m.dialog = dlg
     m.dialogTag = tag
@@ -119,118 +108,61 @@ sub onDialogButton(event as object)
     m.list.setFocus(true)
     if idx <> 0 then return
 
-    g = m.global
     if tag = "server" then
-        g.serverUrl = normalizeServerUrl(text)
-        regSet("serverUrl", g.serverUrl)
-        buildRows()
+        m.serverText = normalizeServerUrl(text)
     else if tag = "username" then
-        g.username = text.Trim()
-        regSet("username", g.username)
-        buildRows()
-    else if tag = "apikey" then
-        g.apiKey = text.Trim()
-        regSet("apiKey", g.apiKey)
-        buildRows()
+        m.userText = text.Trim()
     else if tag = "password" then
-        signInWithPassword(text)
+        m.password = text
     end if
+    setStatus("")
+    buildRows()
+    ' after typing the password, move straight to the Sign In button
+    if tag = "password" and m.password <> "" then m.list.jumpToItem = 3
 end sub
 
-sub signInWithPassword(password as string)
-    if password = "" then
-        setStatus("No password entered.")
+sub signIn()
+    if m.serverText = "" then
+        setStatus("Enter the server address.")
         return
     end if
+    if m.userText = "" then
+        setStatus("Enter your username.")
+        return
+    end if
+    if m.password = "" then
+        setStatus("Enter your password.")
+        return
+    end if
+    g = m.global
+    g.serverUrl = m.serverText
+    g.username = m.userText
+    g.authMode = "password"
+    regSet("serverUrl", g.serverUrl)
+    regSet("username", g.username)
+    regSet("authMode", "password")
     m.busy = true
     setStatus("Signing in...")
-    runTask({ tag: "login", kind: "login", username: m.global.username, password: password }, "onLoginDone")
-end sub
-
-sub testConnection()
-    g = m.global
-    if g.serverUrl = "" then
-        setStatus("Enter the server address first.")
-        return
-    end if
-    if g.authMode = "apikey" and g.apiKey = "" then
-        setStatus("Enter your API key first.")
-        return
-    end if
-    if g.authMode = "password" and g.refreshToken = "" then
-        setStatus("Not signed in yet. Choose 'Sign in with password...'.")
-        return
-    end if
-    m.busy = true
-    setStatus("Checking...")
-    runTask({ tag: "me", method: "GET", path: "/api/v1/auth/me" }, "onMeDone")
-end sub
-
-sub runTask(req as object, callback as string)
     task = CreateObject("roSGNode", "ApiTask")
-    task.request = req
-    task.observeField("response", callback)
+    task.request = { tag: "login", kind: "login", username: m.userText, password: m.password }
+    task.observeField("response", "onLoginDone")
     m.tasks.Push(task)
     task.control = "run"
 end sub
 
 sub onLoginDone(event as object)
     m.busy = false
+    m.tasks = []
     res = event.getData()
-    if res.ok then
-        name = ""
-        if res.json.user <> invalid and res.json.user.name <> invalid then name = res.json.user.name
-        setStatus("Signed in" + iff(name <> "", " as " + name, "") + ". Choose Done to open your library.")
-        buildRows()
-    else
-        setStatus(res.error)
-    end if
-end sub
-
-sub onMeDone(event as object)
-    m.busy = false
-    res = event.getData()
-    if res.ok then
-        who = ""
-        if res.json <> invalid and res.json.username <> invalid then who = res.json.username
-        setStatus("Connected" + iff(who <> "", " as " + who, "") + ". Choose Done to open your library.")
-    else
-        setStatus(res.error)
-    end if
-end sub
-
-function iff(cond as boolean, a as string, b as string) as string
-    if cond then return a
-    return b
-end function
-
-sub signOut()
-    g = m.global
-    g.accessToken = ""
-    g.refreshToken = ""
-    g.accessExp = 0
-    g.apiKey = ""
-    regDel("accessToken")
-    regDel("refreshToken")
-    regDel("accessExp")
-    regDel("apiKey")
-    setStatus("Signed out. Nothing is stored on this Roku any more.")
-    buildRows()
-end sub
-
-sub finish()
-    g = m.global
-    configured = false
-    if g.serverUrl <> "" then
-        if g.authMode = "apikey" and g.apiKey <> "" then configured = true
-        if g.authMode = "password" and g.refreshToken <> "" then configured = true
-    end if
-    if configured then
+    if res.ok and m.global.accessToken <> "" and m.global.refreshToken <> "" then
+        m.password = ""
+        setStatus("Signed in. Opening your library...")
         m.top.request = { action: "connected" }
-    else if m.top.args <> invalid and m.top.args.firstRun = true then
-        setStatus("Finish the connection first: server address, then sign in.")
     else
-        m.top.request = { action: "back" }
+        err = res.error
+        if res.ok then err = "Signed in, but the server did not return a session for this Roku."
+        if err = "" then err = "Sign-in failed."
+        setStatus(err + "  Fix the details above and choose Sign In again.")
     end if
 end sub
 

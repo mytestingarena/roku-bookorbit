@@ -19,6 +19,17 @@ sub regDel(key as string)
     section.Flush()
 end sub
 
+' Forgets the saved sign-in (tokens only; server address and username stay).
+sub clearSession()
+    g = m.global
+    g.accessToken = ""
+    g.refreshToken = ""
+    g.accessExp = 0
+    regDel("accessToken")
+    regDel("refreshToken")
+    regDel("accessExp")
+end sub
+
 ' ---------- type helpers ----------
 function isNum(v as dynamic) as boolean
     if v = invalid then return false
@@ -63,6 +74,11 @@ function joinStrings(list as dynamic, sep as string) as string
 end function
 
 ' ---------- urls ----------
+' Built-in server address for the river TV (socat relay to the Book Orbit server).
+function defaultServerUrl() as string
+    return "http://192.168.4.10:3000"
+end function
+
 function normalizeServerUrl(raw as string) as string
     s = raw.Trim()
     if s = "" then return ""
@@ -76,8 +92,20 @@ function normalizeServerUrl(raw as string) as string
 end function
 
 function urlEnc(s as string) as string
-    xfer = CreateObject("roUrlTransfer")
-    return xfer.Escape(s)
+    ' Pure BrightScript (RFC 3986): roUrlTransfer cannot be created on the
+    ' render thread, where screens build request paths.
+    bytes = CreateObject("roByteArray")
+    bytes.FromAsciiString(s)
+    hex = "0123456789ABCDEF"
+    out = ""
+    for each b in bytes
+        if (b >= 48 and b <= 57) or (b >= 65 and b <= 90) or (b >= 97 and b <= 122) or b = 45 or b = 46 or b = 95 or b = 126 then
+            out = out + Chr(b)
+        else
+            out = out + "%" + Mid(hex, (b >> 4) + 1, 1) + Mid(hex, (b and 15) + 1, 1)
+        end if
+    end for
+    return out
 end function
 
 ' Encodes each segment of a zip path ("OEBPS/ch 1.xhtml") but keeps the slashes.
