@@ -46,6 +46,7 @@ end function
 ' Old cover files from a previous run are not needed any more.
 sub cleanCoverCache()
     fs = CreateObject("roFileSystem")
+    if fs = invalid then return
     files = fs.GetDirectoryListing("tmp:/")
     if files = invalid then return
     for each f in files
