@@ -33,6 +33,7 @@ sub activate()
     m.meta.text = metaText
     if book.posterPath <> invalid and book.posterPath <> "" then m.cover.uri = book.posterPath
     setButtons(["Back"], ["back"])
+    m.description.text = "Loading description..."
     m.status.text = "Loading..."
     apiGet("detail", "/api/v1/books/" + idStr(book.id), "onDetail")
     refreshProgress()
@@ -60,15 +61,20 @@ end sub
 
 sub onDetail(event as object)
     res = event.getData()
-    if not res.ok then
+    print "BookOrbit detail: status=" + res.status.ToStr() + " ok=" + res.ok.ToStr()
+    if not res.ok or res.json = invalid then
         m.status.text = res.error
+        m.description.text = "Description unavailable."
         return
     end if
     m.detail = res.json
     m.status.text = ""
-    desc = strOr(m.detail.description, "")
+    desc = ""
+    if isStr(m.detail.description) then desc = m.detail.description
     ' descriptions can contain simple html tags
     desc = stripTags(desc)
+    if desc = "" then desc = "No description available for this book."
+    print "BookOrbit detail: description chars=" + Len(desc).ToStr()
     m.description.text = desc
     buildButtons()
 end sub
@@ -178,6 +184,15 @@ end sub
 
 function onKeyEvent(key as string, press as boolean) as boolean
     if not press then return false
+    ' Right moves into the description so long text can be scrolled; Left/Back returns to the buttons.
+    if key = "right" and m.buttons.isInFocusChain() and not m.description.isInFocusChain() then
+        m.description.setFocus(true)
+        return true
+    end if
+    if m.description.isInFocusChain() and (key = "left" or key = "back") then
+        m.buttons.setFocus(true)
+        return true
+    end if
     if key = "back" then
         m.top.request = { action: "back" }
         return true

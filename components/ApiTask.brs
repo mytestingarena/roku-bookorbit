@@ -104,6 +104,7 @@ function doCall(req as object) as object
     end if
 
     res.status = r.status
+    print "BookOrbit api: " + method + " " + req.path + " -> " + r.status.ToStr()
     if r.ok then
         res.ok = true
         if req.raw = true then

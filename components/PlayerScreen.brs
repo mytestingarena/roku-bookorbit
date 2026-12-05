@@ -52,6 +52,7 @@ sub activate()
         return
     end if
     m.loaded = true
+    print "BookOrbit player: opened book " + idStr(m.top.args.bookId)
     a = m.top.args
     m.bookId = a.bookId
     m.titleLabel.text = a.title
@@ -80,6 +81,7 @@ end sub
 ' ---------- manifest ----------
 sub onManifest(event as object)
     res = event.getData()
+    print "BookOrbit player: manifest status=" + res.status.ToStr() + " ok=" + res.ok.ToStr()
     if not res.ok then
         m.stateLabel.text = res.error
         return
@@ -216,6 +218,7 @@ sub startPlayback(idx as integer, posSec as float)
     m.audio.contentIsPlaylist = true
     m.audio.content = root
     m.audio.control = "play"
+    print "BookOrbit player: started playlist of " + (m.assets.Count() - idx).ToStr() + " track(s) from index " + idx.ToStr()
     m.stateLabel.text = "Starting..."
     m.tick.control = "start"
     m.saveTimer.control = "start"
@@ -239,6 +242,7 @@ end function
 
 sub onAudioState(event as object)
     state = m.audio.state
+    print "BookOrbit player: audio state=" + state
     if state = "playing" then
         m.errorCount = 0
         m.stateLabel.text = "Playing"
@@ -266,6 +270,7 @@ sub handleError()
     idx = currentAssetIndex()
     posSec = m.audio.position
     if posSec = invalid then posSec = 0
+    print "BookOrbit player: audio error code=" + m.audio.errorCode.ToStr() + " msg=" + strOr(m.audio.errorMsg, "")
     if m.errorCount > 3 then
         m.stateLabel.text = "Playback failed: " + strOr(m.audio.errorMsg, "error") + " (code " + m.audio.errorCode.ToStr() + ")"
         return

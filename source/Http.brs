@@ -105,6 +105,7 @@ function refreshTokens(force = false as boolean) as boolean
 
     g.refreshing = true
     ok = false
+    usedToken = g.refreshToken
     body = FormatJson({ "refreshToken": g.refreshToken })
     r = httpDo("POST", g.serverUrl + "/api/v1/auth/refresh", jsonHeaders(false), body, invalid, 15000)
     if r.ok then
@@ -113,6 +114,9 @@ function refreshTokens(force = false as boolean) as boolean
             storeCredentials(j)
             ok = true
         end if
+    else if (r.status = 401 or r.status = 403) and g.refreshToken <> usedToken and g.refreshToken <> "" then
+        ' Another task refreshed (and rotated the token) while this one was in flight: not an expiry.
+        ok = true
     else if r.status = 401 or r.status = 403 then
         ' The sign-in expired for good; make the user sign in again.
         g.accessToken = ""

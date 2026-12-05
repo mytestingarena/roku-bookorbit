@@ -14,7 +14,7 @@
         <Label id="title" translation="[430,50]" width="790" height="100" wrap="true" lineSpacing="0" color="0xFFFFFFFF" font="font:LargeBoldSystemFont" />
         <Label id="authors" translation="[430,156]" width="790" height="34" color="0xBFD0F0FF" />
         <Label id="meta" translation="[430,192]" width="790" height="60" wrap="true" color="0x9FB0D0FF" />
-        <Label id="description" translation="[430,256]" width="790" height="200" wrap="true" ellipsizeOnBoundary="true" color="0xDDE6F7FF" font="font:SmallSystemFont" />
+        <ScrollableText id="description" translation="[430,256]" width="790" height="196" color="0xDDE6F7FF" font="font:SmallSystemFont" text="" />
         <ButtonGroup id="buttons" translation="[60,420]" layoutDirection="vert" itemSpacings="[10]" />
         <Label id="status" translation="[430,470]" width="790" height="60" wrap="true" color="0xFFD479FF" />
     </children>
